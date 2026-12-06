@@ -26,10 +26,10 @@
     /* Стили для подписи внизу */
     .footer-credit {
         position: absolute;
-        bottom: 20px;
+        bottom: 25px;
         width: 100%;
         text-align: center;
-        z-index: 2; /* Поверх холста */
+        z-index: 2;
         color: #888;
         font-size: 14px;
         letter-spacing: 2px;
@@ -47,11 +47,10 @@
     }
 
     .footer-credit a:hover {
-        color: #00ff00; /* Зеленый при наведении */
+        color: #00ff00;
         text-shadow: 0 0 10px #00ff00;
     }
 
-    /* Анимация легкого мерцания текста */
     @keyframes pulse {
         0% { opacity: 0.6; }
         100% { opacity: 1; }
@@ -62,7 +61,7 @@
 
 <canvas id="c"></canvas>
 
-<!-- Здесь наша подпись -->
+<!-- Подпись внизу -->
 <div class="footer-credit">
     Связь: <a href="https://t.me/mozhevuk" target="_blank">@mozhevuk</a><br>
     <span style="font-size: 10px; opacity: 0.7; margin-top: 5px; display: inline-block;">owner тгк</span>
@@ -76,26 +75,27 @@
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
 
-    // Загружаем твою картинку
+    // Загружаем картинку (название должно совпадать с файлом в репозитории)
     const img = new Image();
-    img.src = 'logo.jpg'; // Убедись, что файл называется именно так
+    img.src = 'image.png'; 
 
     let time = 0;
-    const fontSize = 4; 
+    const fontSize = 4; // Размер цифр (чем меньше, тем четче картинка)
     const symbols = "0123456789ABCDEF";
 
     img.onload = function() {
         const offCanvas = document.createElement('canvas');
         const offCtx = offCanvas.getContext('2d');
         
-        // Подгоняем размеры под экран
-        const scale = Math.min(canvas.width / img.width, canvas.height / img.height) * 0.8; // 0.8 чтобы оставить место для текста внизу
+        // Подгоняем размеры под экран телефона
+        const scale = Math.min(canvas.width / img.width, canvas.height / img.height) * 0.75; 
         const w = img.width * scale;
         const h = img.height * scale;
         
         offCanvas.width = w;
         offCanvas.height = h;
         
+        // Рисуем картинку в скрытый холст для анализа
         offCtx.drawImage(img, 0, 0, w, h);
         
         const imageData = offCtx.getImageData(0, 0, w, h);
@@ -111,8 +111,9 @@
             ctx.font = fontSize + 'px monospace';
             ctx.textBaseline = 'top';
 
+            // Центрируем картинку на экране
             const offsetX = (canvas.width - w) / 2;
-            const offsetY = (canvas.height - h) / 2;
+            const offsetY = (canvas.height - h) / 2 - 20; // Чуть выше, чтобы не налезало на текст
 
             for (let y = 0; y < rows; y++) {
                 for (let x = 0; x < cols; x++) {
@@ -124,11 +125,13 @@
                     const g = data[index + 1];
                     const b = data[index + 2];
 
+                    // Если пиксель на картинке не черный
                     if (r > 20 || g > 20 || b > 20) {
                         const char = symbols[Math.floor(Math.random() * symbols.length)];
                         
+                        // Эффект мерцания/перелива
                         const flicker = Math.sin(time + x * 0.5 + y * 0.5) * 50;
-                        let brightness = Math.min(255, r + flicker);
+                        let brightness = Math.max(50, Math.min(255, r + flicker));
                         
                         ctx.fillStyle = `rgb(${brightness}, ${brightness}, ${brightness})`;
                         ctx.fillText(char, offsetX + x * fontSize, offsetY + y * fontSize);
@@ -141,11 +144,11 @@
         draw();
     };
     
-    // Если картинка не загрузилась, покажем заглушку
+    // Если картинка не загрузилась, выводим ошибку
     img.onerror = function() {
         ctx.fillStyle = 'red';
-        ctx.font = '20px monospace';
-        ctx.fillText("Ошибка: картинка logo.jpg не найдена", 50, 50);
+        ctx.font = '16px monospace';
+        ctx.fillText("Ошибка: Файл image.png не найден в репозитории", 20, 50);
     };
 </script>
 </body>
